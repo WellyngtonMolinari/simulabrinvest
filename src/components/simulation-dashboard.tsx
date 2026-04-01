@@ -195,7 +195,7 @@ export function SimulationDashboard({ marketData }: SimulationDashboardProps) {
   }
 
   return (
-    <TooltipProvider>
+    <TooltipProvider delayDuration={0}>
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
         <Toaster />
         <div className="lg:col-span-4 space-y-6">
@@ -289,60 +289,72 @@ export function SimulationDashboard({ marketData }: SimulationDashboardProps) {
               </div>
             </CardHeader>
             <CardContent className="p-6">
-              {/* Resumo Financeiro Detalhado com Tooltips */}
+              {/* Resumo Financeiro Detalhado com Tooltips melhorados para Mobile */}
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
                 <Tooltip>
                   <TooltipTrigger asChild>
-                    <div className="p-3 bg-muted/30 rounded-xl border border-border cursor-help transition-colors hover:bg-muted/50">
-                      <div className="flex items-center gap-1 text-[10px] text-muted-foreground font-bold uppercase mb-1">
-                        <Wallet className="h-3 w-3" /> Investido
+                    <div className="p-3 bg-muted/30 rounded-xl border border-border cursor-help transition-all hover:bg-muted/50 active:scale-95 touch-manipulation">
+                      <div className="flex items-center justify-between text-[10px] text-muted-foreground font-bold uppercase mb-1">
+                        <div className="flex items-center gap-1">
+                          <Wallet className="h-3 w-3" /> Investido
+                        </div>
+                        <Info className="h-2 w-2 opacity-40" />
                       </div>
                       <div className="text-sm font-bold text-foreground">{formatCurrency(summary.totalInvested)}</div>
                     </div>
                   </TooltipTrigger>
-                  <TooltipContent>
+                  <TooltipContent side="bottom" className="max-w-[200px]">
                     <p className="text-xs">Soma de todos os aportes realizados (inicial + mensais) ao longo do período.</p>
                   </TooltipContent>
                 </Tooltip>
 
                 <Tooltip>
                   <TooltipTrigger asChild>
-                    <div className="p-3 bg-green-50/50 rounded-xl border border-green-100 cursor-help transition-colors hover:bg-green-50">
-                      <div className="flex items-center gap-1 text-[10px] text-green-700 font-bold uppercase mb-1">
-                        <TrendingUp className="h-3 w-3" /> Rendimento
+                    <div className="p-3 bg-green-50/50 rounded-xl border border-green-100 cursor-help transition-all hover:bg-green-50 active:scale-95 touch-manipulation">
+                      <div className="flex items-center justify-between text-[10px] text-green-700 font-bold uppercase mb-1">
+                        <div className="flex items-center gap-1">
+                          <TrendingUp className="h-3 w-3" /> Rendimento
+                        </div>
+                        <Info className="h-2 w-2 opacity-40" />
                       </div>
                       <div className="text-sm font-bold text-green-700">+{formatCurrency(summary.totalInterest)}</div>
                     </div>
                   </TooltipTrigger>
-                  <TooltipContent>
+                  <TooltipContent side="bottom" className="max-w-[200px]">
                     <p className="text-xs">Lucro bruto gerado pela aplicação de juros compostos sobre o capital investido.</p>
                   </TooltipContent>
                 </Tooltip>
 
                 <Tooltip>
                   <TooltipTrigger asChild>
-                    <div className="p-3 bg-red-50/50 rounded-xl border border-red-100 cursor-help transition-colors hover:bg-red-50">
-                      <div className="flex items-center gap-1 text-[10px] text-red-700 font-bold uppercase mb-1">
-                        <ReceiptText className="h-3 w-3" /> Imposto Est.
+                    <div className="p-3 bg-red-50/50 rounded-xl border border-red-100 cursor-help transition-all hover:bg-red-50 active:scale-95 touch-manipulation">
+                      <div className="flex items-center justify-between text-[10px] text-red-700 font-bold uppercase mb-1">
+                        <div className="flex items-center gap-1">
+                          <ReceiptText className="h-3 w-3" /> Imposto Est.
+                        </div>
+                        <Info className="h-2 w-2 opacity-40" />
                       </div>
                       <div className="text-sm font-bold text-red-700">-{formatCurrency(summary.estimatedTax)}</div>
                     </div>
                   </TooltipTrigger>
-                  <TooltipContent>
+                  <TooltipContent side="bottom" className="max-w-[200px]">
                     <p className="text-xs">Estimativa de 15% de IR sobre o lucro, alíquota comum para investimentos de longo prazo.</p>
                   </TooltipContent>
                 </Tooltip>
 
                 <Tooltip>
                   <TooltipTrigger asChild>
-                    <div className="p-3 bg-primary/5 rounded-xl border border-primary/10 cursor-help transition-colors hover:bg-primary/10">
-                      <div className="flex items-center gap-1 text-[10px] text-primary font-bold uppercase mb-1">
-                        <ArrowDownToLine className="h-3 w-3" /> Valor Líquido
+                    <div className="p-3 bg-primary/5 rounded-xl border border-primary/10 cursor-help transition-all hover:bg-primary/10 active:scale-95 touch-manipulation">
+                      <div className="flex items-center justify-between text-[10px] text-primary font-bold uppercase mb-1">
+                        <div className="flex items-center gap-1">
+                          <ArrowDownToLine className="h-3 w-3" /> Valor Líquido
+                        </div>
+                        <Info className="h-2 w-2 opacity-40" />
                       </div>
                       <div className="text-sm font-bold text-primary">{formatCurrency(summary.netValue)}</div>
                     </div>
                   </TooltipTrigger>
-                  <TooltipContent>
+                  <TooltipContent side="bottom" className="max-w-[200px]">
                     <p className="text-xs">O valor final estimado já descontando o imposto, representando o que seria resgatado.</p>
                   </TooltipContent>
                 </Tooltip>
