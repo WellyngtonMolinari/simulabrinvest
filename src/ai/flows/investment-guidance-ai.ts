@@ -74,13 +74,7 @@ Major Brazilian Investment Fund Performances:
 {{/each}}
 
 Analyze the provided data. Consider the inflation rate (IPCA), the performance of major funds, and the user's simulated scenarios.
-Provide personalized insights, highlight strengths and weaknesses of the scenarios, and offer concrete, actionable suggestions for optimization. Also, provide an overall optimization score.
-
-Ensure your output is a JSON object matching the following schema:
-\`\`\`json
-{{jsonSchema InvestmentGuidanceOutputSchema}}
-\`\`\`
-`,
+Provide personalized insights, highlight strengths and weaknesses of the scenarios, and offer concrete, actionable suggestions for optimization. Also, provide an overall optimization score.`,
 });
 
 // Define the Genkit flow for investment guidance
