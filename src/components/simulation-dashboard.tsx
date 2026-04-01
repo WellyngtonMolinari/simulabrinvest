@@ -30,7 +30,8 @@ import {
   ShieldCheck,
   AlertCircle,
   MousePointerClick,
-  CheckCircle2
+  CheckCircle2,
+  Layers
 } from "lucide-react"
 import { getInvestmentGuidance, InvestmentGuidanceOutput } from "@/ai/flows/investment-guidance-ai"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -50,7 +51,6 @@ interface SavedScenario {
 }
 
 export function SimulationDashboard({ marketData }: SimulationDashboardProps) {
-  // Initialize with Tesouro Selic (first fund) by default
   const defaultFund = marketData.majorFundPerformances[0]
   
   const [params, setParams] = useState({
@@ -76,8 +76,16 @@ export function SimulationDashboard({ marketData }: SimulationDashboardProps) {
 
   const currentFutureValue = simulationData[simulationData.length - 1].totalValue
 
+  const groupedFunds = useMemo(() => {
+    const groups: Record<string, FundPerformance[]> = {};
+    marketData.majorFundPerformances.forEach(fund => {
+      if (!groups[fund.category]) groups[fund.category] = [];
+      groups[fund.category].push(fund);
+    });
+    return groups;
+  }, [marketData.majorFundPerformances]);
+
   const handleUpdateParams = (newParams: typeof params) => {
-    // If the rate changed and it's different from the selected fund, clear selection
     if (newParams.annualReturnRate !== params.annualReturnRate) {
       const matchingFund = marketData.majorFundPerformances.find(f => f.annualReturnLastYear === newParams.annualReturnRate)
       setSelectedFundName(matchingFund ? matchingFund.fundName : null)
@@ -127,7 +135,7 @@ export function SimulationDashboard({ marketData }: SimulationDashboardProps) {
           majorFundPerformances: marketData.majorFundPerformances.map(f => ({
             fundName: f.fundName,
             annualReturnLastYear: f.annualReturnLastYear,
-            riskLevel: f.riskLevel === 'Baixo' ? 'Baixo' : f.riskLevel === 'Médio' ? 'Médio' : 'Alto'
+            riskLevel: f.riskLevel
           }))
         }
       }
@@ -154,7 +162,6 @@ export function SimulationDashboard({ marketData }: SimulationDashboardProps) {
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-      {/* Coluna Esquerda: Formulário e Dados de Mercado */}
       <div className="lg:col-span-4 space-y-6">
         <InvestmentForm 
           initialValues={params} 
@@ -164,14 +171,14 @@ export function SimulationDashboard({ marketData }: SimulationDashboardProps) {
         <Card className="border-accent/30 shadow-sm">
           <CardHeader className="pb-3">
             <CardTitle className="text-lg font-headline flex items-center gap-2">
-              <TrendingUp className="h-5 w-5 text-accent" />
-              Mercado Brasileiro
+              <Layers className="h-5 w-5 text-accent" />
+              Categorias de Ativos
             </CardTitle>
             <CardDescription className="text-xs">
-              Escolha uma taxa de referência real para sua simulação
+              Selecione um ativo para usar como base de rentabilidade
             </CardDescription>
           </CardHeader>
-          <CardContent className="space-y-4">
+          <CardContent className="space-y-6">
             <div className="p-4 bg-muted/30 rounded-lg flex justify-between items-center border border-border">
               <div className="flex items-center gap-2">
                 <Badge variant="outline" className="text-accent border-accent/40 bg-accent/5">IPCA</Badge>
@@ -180,42 +187,38 @@ export function SimulationDashboard({ marketData }: SimulationDashboardProps) {
               <span className="text-xl font-bold text-primary">{marketData.currentIPCA}%</span>
             </div>
 
-            <div className="space-y-2">
-              <div className="flex justify-between items-center mb-1">
-                <Label className="text-[10px] uppercase tracking-wider text-muted-foreground font-bold">
-                  Fundos de Referência
-                </Label>
-                <span className="text-[10px] flex items-center gap-1 text-primary">
-                  <MousePointerClick className="h-2 w-2" /> Clique para aplicar
-                </span>
-              </div>
-              {marketData.majorFundPerformances.map((fund, idx) => (
-                <div 
-                  key={idx} 
-                  className={`group p-3 rounded-lg border transition-all cursor-pointer flex justify-between items-center ${selectedFundName === fund.fundName ? 'border-primary ring-1 ring-primary/20 bg-primary/5 shadow-sm' : 'border-border hover:border-primary/40 hover:bg-primary/5'}`}
-                  onClick={() => handleApplyFund(fund)}
-                >
-                  <div className="flex flex-col">
-                    <div className="flex items-center gap-2">
-                      <span className="text-sm font-semibold group-hover:text-primary">{fund.fundName}</span>
-                      {selectedFundName === fund.fundName && <CheckCircle2 className="h-3 w-3 text-primary" />}
-                    </div>
-                    <div className="flex items-center gap-2">
+            {Object.entries(groupedFunds).map(([category, funds]) => (
+              <div key={category} className="space-y-2">
+                <div className="flex items-center gap-2 border-l-2 border-primary/20 pl-2">
+                  <Label className="text-[10px] uppercase tracking-wider text-primary font-bold">
+                    {category}
+                  </Label>
+                </div>
+                {funds.map((fund, idx) => (
+                  <div 
+                    key={idx} 
+                    className={`group p-3 rounded-lg border transition-all cursor-pointer flex justify-between items-center ${selectedFundName === fund.fundName ? 'border-primary ring-1 ring-primary/20 bg-primary/5 shadow-sm' : 'border-border hover:border-primary/40 hover:bg-primary/5'}`}
+                    onClick={() => handleApplyFund(fund)}
+                  >
+                    <div className="flex flex-col">
+                      <div className="flex items-center gap-2">
+                        <span className="text-sm font-semibold group-hover:text-primary leading-tight">{fund.fundName}</span>
+                        {selectedFundName === fund.fundName && <CheckCircle2 className="h-3 w-3 text-primary" />}
+                      </div>
                       <span className="text-[10px] text-muted-foreground">Risco {fund.riskLevel}</span>
                     </div>
+                    <div className="text-right">
+                      <div className="text-sm font-bold text-primary">{fund.annualReturnLastYear}%</div>
+                      <div className="text-[10px] text-muted-foreground whitespace-nowrap">a.a.</div>
+                    </div>
                   </div>
-                  <div className="text-right">
-                    <div className="text-sm font-bold text-primary">{fund.annualReturnLastYear}%</div>
-                    <div className="text-[10px] text-muted-foreground">retorno a.a.</div>
-                  </div>
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
+            ))}
           </CardContent>
         </Card>
       </div>
 
-      {/* Coluna Direita: Resultados e Análises */}
       <div className="lg:col-span-8 space-y-6">
         <Card className="shadow-lg border-primary/10 overflow-hidden">
           <CardHeader className="bg-primary text-primary-foreground">
@@ -224,7 +227,7 @@ export function SimulationDashboard({ marketData }: SimulationDashboardProps) {
                 <CardTitle className="text-2xl font-headline">Projeção do Patrimônio</CardTitle>
                 <CardDescription className="text-primary-foreground/70 flex items-center gap-2">
                   <TrendingUp className="h-3 w-3" />
-                  {selectedFundName ? `Baseado em: ${selectedFundName}` : 'Baseado em taxa personalizada'}
+                  {selectedFundName ? `Referência: ${selectedFundName}` : 'Baseado em taxa personalizada'}
                 </CardDescription>
               </div>
               <div className="text-right">
@@ -304,7 +307,6 @@ export function SimulationDashboard({ marketData }: SimulationDashboardProps) {
           </CardContent>
         </Card>
 
-        {/* Comparação de Cenários Salvos */}
         {savedScenarios.length > 0 && (
           <Card>
             <CardHeader className="flex flex-row items-center justify-between">
@@ -350,7 +352,6 @@ export function SimulationDashboard({ marketData }: SimulationDashboardProps) {
           </Card>
         )}
 
-        {/* Seção de Análise de IA */}
         <Card className="border-primary/20 bg-gradient-to-br from-white to-primary/5 shadow-inner">
           <CardHeader className="flex flex-row items-center justify-between">
             <div className="flex items-center gap-3">

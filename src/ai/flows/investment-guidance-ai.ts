@@ -1,10 +1,6 @@
 'use server';
 /**
  * @fileOverview Este arquivo implementa uma ferramenta de IA para fornecer orientação de investimento baseada em cenários simulados e dados do mercado brasileiro.
- *
- * - getInvestmentGuidance - Função que analisa cenários de investimento e dados de mercado para fornecer insights e sugestões.
- * - InvestmentGuidanceInput - O tipo de entrada para a função getInvestmentGuidance.
- * - InvestmentGuidanceOutput - O tipo de retorno para a função getInvestmentGuidance.
  */
 
 import {ai} from '@/ai/genkit';
@@ -18,29 +14,29 @@ const InvestmentGuidanceInputSchema = z.object({
       initialInvestment: z.number().describe('Valor do investimento inicial em BRL.'),
       periodicContribution: z.number().describe('Valor da contribuição periódica em BRL.'),
       durationYears: z.number().describe('Duração do investimento em anos.'),
-      annualReturnRate: z.number().describe('Taxa de retorno anual esperada para este cenário.'),
-      projectedFutureValue: z.number().describe('Valor futuro projetado calculado em BRL para este cenário.'),
+      annualReturnRate: z.number().describe('Taxa de retorno anual esperada.'),
+      projectedFutureValue: z.number().describe('Valor futuro projetado.'),
     })
-  ).describe('Uma lista de cenários de investimento simulados para comparação.'),
+  ).describe('Uma lista de cenários de investimento simulados.'),
   brazilianMarketData: z.object({
-    currentIPCA: z.number().describe('Taxa de inflação oficial atual (IPCA) no Brasil, em porcentagem.'),
+    currentIPCA: z.number().describe('Taxa de inflação oficial atual (IPCA) no Brasil.'),
     majorFundPerformances: z.array(
       z.object({
-        fundName: z.string().describe('Nome do principal fundo de investimento brasileiro.'),
-        annualReturnLastYear: z.number().describe('Retorno anual do fundo no último ano, em porcentagem.'),
-        riskLevel: z.string().describe('Nível de risco do fundo (ex: Baixo, Médio, Alto).'),
+        fundName: z.string().describe('Nome do ativo.'),
+        annualReturnLastYear: z.number().describe('Retorno anual histórico.'),
+        riskLevel: z.string().describe('Nível de risco.'),
       })
-    ).describe('Dados de desempenho dos principais fundos de investimento brasileiros.'),
-  }).describe('Dados atuais do mercado brasileiro, incluindo inflação e desempenho de fundos.'),
+    ).describe('Dados de desempenho dos ativos brasileiros.'),
+  }).describe('Dados atuais do mercado brasileiro.'),
 });
 
 export type InvestmentGuidanceInput = z.infer<typeof InvestmentGuidanceInputSchema>;
 
 // Define o esquema de saída para a orientação de investimento
 const InvestmentGuidanceOutputSchema = z.object({
-  personalizedInsights: z.string().describe('Insights personalizados detalhados baseados na análise dos cenários e dados de mercado.'),
-  actionableSuggestions: z.array(z.string()).describe('Uma lista de sugestões concretas e acionáveis para otimizar a estratégia.'),
-  overallOptimizationScore: z.number().min(0).max(100).describe('Pontuação geral de otimização (0-100).'),
+  personalizedInsights: z.string().describe('Análise estratégica dos cenários.'),
+  actionableSuggestions: z.array(z.string()).describe('Sugestões concretas.'),
+  overallOptimizationScore: z.number().min(0).max(100).describe('Score de 0 a 100.'),
 });
 
 export type InvestmentGuidanceOutput = z.infer<typeof InvestmentGuidanceOutputSchema>;
@@ -54,27 +50,24 @@ const investmentGuidancePrompt = ai.definePrompt({
 
 Aqui estão os cenários de investimento simulados:
 {{#each scenarios}}
-Nome do Cenário: {{{scenarioName}}}
-Investimento Inicial: R$ {{{initialInvestment}}}
-Contribuição Periódica: R$ {{{periodicContribution}}}
-Duração: {{{durationYears}}} anos
-Retorno Anual Esperado: {{{annualReturnRate}}}%
-Valor Futuro Projetado: R$ {{{projectedFutureValue}}}
-
+Nome: {{{scenarioName}}}
+Inicial: R$ {{{initialInvestment}}}
+Aporte: R$ {{{periodicContribution}}}/mês
+Prazo: {{{durationYears}}} anos
+Taxa: {{{annualReturnRate}}}% a.a.
+Valor Futuro: R$ {{{projectedFutureValue}}}
 ---
 {{/each}}
 
-Aqui estão os dados atuais do mercado brasileiro:
-IPCA Atual (Inflação): {{{brazilianMarketData.currentIPCA}}}%
-Desempenho dos Principais Fundos Brasileiros:
+Dados do Mercado Brasileiro:
+IPCA (Inflação): {{{brazilianMarketData.currentIPCA}}}%
+Ativos de Referência:
 {{#each brazilianMarketData.majorFundPerformances}}
-- Fundo: {{{fundName}}}
-  Retorno Anual (Último Ano): {{{annualReturnLastYear}}}%
-  Nível de Risco: {{{riskLevel}}}
+- {{{fundName}}}: {{{annualReturnLastYear}}}% a.a. (Risco: {{{riskLevel}}})
 {{/each}}
 
-Analise os dados. Considere a taxa de inflação (IPCA), o desempenho dos fundos e os cenários do usuário.
-Forneça insights personalizados, destaque pontos fortes e fracos e ofereça sugestões concretas.`,
+Analise os cenários do usuário comparando-os com o IPCA e os ativos de referência. 
+Forneça insights estratégicos sobre o potencial de ganho real e diversificação.`,
 });
 
 // Define o fluxo Genkit para orientação de investimento
