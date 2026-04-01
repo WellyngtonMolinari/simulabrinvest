@@ -1,10 +1,8 @@
-
 "use client"
 
 import { useState, useMemo, useEffect } from "react"
 import { InvestmentForm } from "@/components/investment-form"
-import { calculateFutureValue, formatCurrency } from "@/lib/calculations"
-import { MarketData, FundPerformance } from "@/lib/market-data"
+import { calculateFutureValue, formatCurrency, FundPerformance, MarketData } from "@/lib/calculations"
 import { 
   Area, 
   AreaChart, 
@@ -31,17 +29,22 @@ import {
   ShieldCheck,
   AlertCircle,
   CheckCircle2,
-  Layers
+  Layers,
+  Wallet,
+  ArrowDownToLine,
+  ReceiptText
 } from "lucide-react"
 import { 
   Dialog, 
   DialogContent, 
-  DialogDescription, 
   DialogHeader, 
-  DialogTitle
+  DialogTitle,
+  DialogDescription
 } from "@/components/ui/dialog"
 import { getInvestmentGuidance, InvestmentGuidanceOutput } from "@/ai/flows/investment-guidance-ai"
 import { Skeleton } from "@/components/ui/skeleton"
+import { useToast } from "@/hooks/use-toast"
+import { Toaster } from "@/components/ui/toaster"
 
 interface SimulationDashboardProps {
   marketData: MarketData
@@ -59,6 +62,7 @@ interface SavedScenario {
 }
 
 export function SimulationDashboard({ marketData }: SimulationDashboardProps) {
+  const { toast } = useToast()
   const [mounted, setMounted] = useState(false)
   const defaultFund = marketData.majorFundPerformances[0]
   
@@ -79,7 +83,7 @@ export function SimulationDashboard({ marketData }: SimulationDashboardProps) {
     setMounted(true)
   }, [])
 
-  const simulationData = useMemo(() => {
+  const { points: simulationData, summary } = useMemo(() => {
     return calculateFutureValue(
       params.initialInvestment,
       params.periodicContribution,
@@ -87,8 +91,6 @@ export function SimulationDashboard({ marketData }: SimulationDashboardProps) {
       params.durationYears
     )
   }, [params])
-
-  const currentFutureValue = simulationData[simulationData.length - 1].totalValue
 
   const groupedFunds = useMemo(() => {
     const groups: Record<string, FundPerformance[]> = {};
@@ -113,9 +115,13 @@ export function SimulationDashboard({ marketData }: SimulationDashboardProps) {
       name: `Cenário ${savedScenarios.length + 1}`,
       referenceName: selectedFundName || 'Taxa Personalizada',
       ...params,
-      projectedFutureValue: currentFutureValue
+      projectedFutureValue: summary.totalValue
     }
     setSavedScenarios([...savedScenarios, newScenario])
+    toast({
+      title: "Cenário Salvo!",
+      description: `O cenário "${newScenario.name}" foi adicionado para comparação.`,
+    })
   }
 
   const handleApplyFund = (fund: FundPerformance) => {
@@ -124,6 +130,10 @@ export function SimulationDashboard({ marketData }: SimulationDashboardProps) {
       annualReturnRate: fund.annualReturnLastYear
     }))
     setSelectedFundName(fund.fundName)
+    toast({
+      title: "Ativo Selecionado",
+      description: `Taxa de ${fund.annualReturnLastYear}% a.a. aplicada (${fund.fundName}).`,
+    })
   }
 
   const handleGetAiGuidance = async () => {
@@ -152,9 +162,16 @@ export function SimulationDashboard({ marketData }: SimulationDashboardProps) {
 
       const result = await getInvestmentGuidance(input)
       setAiInsights(result)
+      toast({
+        title: "Análise Concluída",
+        description: "A IA processou seus cenários com sucesso.",
+      })
     } catch (error) {
-      // Erro centralizado pelo errorEmitter se for de permissão, 
-      // outros erros podem ser tratados silenciosamente ou via toast se necessário.
+      toast({
+        variant: "destructive",
+        title: "Erro na Análise",
+        description: "Não foi possível gerar os insights agora.",
+      })
     } finally {
       setLoadingAi(false)
     }
@@ -173,6 +190,7 @@ export function SimulationDashboard({ marketData }: SimulationDashboardProps) {
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      <Toaster />
       <div className="lg:col-span-4 space-y-6">
         <InvestmentForm 
           initialValues={params} 
@@ -186,7 +204,7 @@ export function SimulationDashboard({ marketData }: SimulationDashboardProps) {
               Mercado Brasileiro
             </CardTitle>
             <CardDescription className="text-xs">
-              Selecione um ativo para usar como base ou clique no ícone para saber mais
+              Selecione um ativo para aplicar sua taxa de rendimento
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">
@@ -216,7 +234,6 @@ export function SimulationDashboard({ marketData }: SimulationDashboardProps) {
                         <span className="text-sm font-semibold group-hover:text-primary leading-tight">{fund.fundName}</span>
                         {selectedFundName === fund.fundName && <CheckCircle2 className="h-3 w-3 text-primary" />}
                         
-                        {/* Information icon - separate from click to apply rate */}
                         {mounted && (
                           <Button 
                             variant="ghost" 
@@ -258,14 +275,42 @@ export function SimulationDashboard({ marketData }: SimulationDashboardProps) {
               </div>
               <div className="text-right">
                 <div className="text-3xl font-bold text-accent">
-                  {formatCurrency(currentFutureValue)}
+                  {formatCurrency(summary.totalValue)}
                 </div>
                 <div className="text-xs text-primary-foreground/80">Valor Futuro Estimado</div>
               </div>
             </div>
           </CardHeader>
           <CardContent className="p-6">
-            <div className="h-[350px] w-full mt-4">
+            {/* Resumo Financeiro Detalhado */}
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+              <div className="p-3 bg-muted/30 rounded-xl border border-border">
+                <div className="flex items-center gap-1 text-[10px] text-muted-foreground font-bold uppercase mb-1">
+                  <Wallet className="h-3 w-3" /> Investido
+                </div>
+                <div className="text-sm font-bold text-foreground">{formatCurrency(summary.totalInvested)}</div>
+              </div>
+              <div className="p-3 bg-green-50/50 rounded-xl border border-green-100">
+                <div className="flex items-center gap-1 text-[10px] text-green-700 font-bold uppercase mb-1">
+                  <TrendingUp className="h-3 w-3" /> Rendimento
+                </div>
+                <div className="text-sm font-bold text-green-700">+{formatCurrency(summary.totalInterest)}</div>
+              </div>
+              <div className="p-3 bg-red-50/50 rounded-xl border border-red-100">
+                <div className="flex items-center gap-1 text-[10px] text-red-700 font-bold uppercase mb-1">
+                  <ReceiptText className="h-3 w-3" /> Imposto Est.
+                </div>
+                <div className="text-sm font-bold text-red-700">-{formatCurrency(summary.estimatedTax)}</div>
+              </div>
+              <div className="p-3 bg-primary/5 rounded-xl border border-primary/10">
+                <div className="flex items-center gap-1 text-[10px] text-primary font-bold uppercase mb-1">
+                  <ArrowDownToLine className="h-3 w-3" /> Valor Líquido
+                </div>
+                <div className="text-sm font-bold text-primary">{formatCurrency(summary.netValue)}</div>
+              </div>
+            </div>
+
+            <div className="h-[300px] w-full mt-4">
               {mounted ? (
                 <ChartContainer 
                   config={chartConfig}
@@ -399,7 +444,7 @@ export function SimulationDashboard({ marketData }: SimulationDashboardProps) {
                 <CardTitle className="text-xl font-headline">Insights SimulaBR AI</CardTitle>
                 <CardDescription>
                   {savedScenarios.length === 0 
-                    ? "Salve pelo menos um cenário para habilitar a análise" 
+                    ? "Salve cenários para habilitar a análise" 
                     : "Otimização financeira baseada em dados reais"}
                 </CardDescription>
               </div>
@@ -481,11 +526,6 @@ export function SimulationDashboard({ marketData }: SimulationDashboardProps) {
                         {aiInsights.overallOptimizationScore}
                       </span>
                     </div>
-                    <p className="text-[10px] text-center mt-4 text-muted-foreground">
-                      {aiInsights.overallOptimizationScore > 80 
-                        ? "Sua estratégia está excelente!" 
-                        : "Há boas oportunidades de melhoria."}
-                    </p>
                   </div>
                 </div>
               </div>
@@ -494,7 +534,7 @@ export function SimulationDashboard({ marketData }: SimulationDashboardProps) {
                 <AlertCircle className="h-10 w-10 mb-4 opacity-20" />
                 <p className="max-w-xs text-sm">
                   {savedScenarios.length === 0 
-                    ? "Salve alguns cenários de simulação para receber uma análise detalhada feita pela nossa IA."
+                    ? "Salve pelo menos um cenário de simulação para receber uma análise detalhada feita pela nossa IA."
                     : "Clique no botão acima para receber uma análise detalhada feita pela nossa IA sobre seus cenários de investimento."}
                 </p>
               </div>
@@ -503,7 +543,6 @@ export function SimulationDashboard({ marketData }: SimulationDashboardProps) {
         </Card>
       </div>
 
-      {/* Single Dialog for Fund Info to avoid hydration and nesting issues */}
       <Dialog open={!!infoFund} onOpenChange={(open) => !open && setInfoFund(null)}>
         <DialogContent>
           <DialogHeader>
@@ -511,30 +550,32 @@ export function SimulationDashboard({ marketData }: SimulationDashboardProps) {
               <TrendingUp className="h-5 w-5 text-primary" />
               {infoFund?.fundName}
             </DialogTitle>
-          </DialogHeader>
-          <div className="space-y-4 pt-4">
-            <div className="p-3 bg-primary/5 rounded-md border border-primary/10">
-              <p className="text-sm leading-relaxed">{infoFund?.description}</p>
-            </div>
-            <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-1">
-                <span className="text-[10px] uppercase text-muted-foreground font-bold">Categoria</span>
-                <p className="text-sm font-semibold">{infoFund?.category}</p>
-              </div>
-              <div className="space-y-1">
-                <span className="text-[10px] uppercase text-muted-foreground font-bold">Risco</span>
-                <div className="block mt-1">
-                  <Badge variant={infoFund?.riskLevel === 'Baixo' ? 'secondary' : infoFund?.riskLevel === 'Médio' ? 'outline' : 'destructive'} className="text-[10px]">
-                    {infoFund?.riskLevel}
-                  </Badge>
+            <DialogDescription asChild>
+              <div className="space-y-4 pt-4">
+                <div className="p-3 bg-primary/5 rounded-md border border-primary/10">
+                  <p className="text-sm leading-relaxed text-foreground">{infoFund?.description}</p>
+                </div>
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-1">
+                    <span className="text-[10px] uppercase text-muted-foreground font-bold">Categoria</span>
+                    <p className="text-sm font-semibold text-foreground">{infoFund?.category}</p>
+                  </div>
+                  <div className="space-y-1">
+                    <span className="text-[10px] uppercase text-muted-foreground font-bold">Risco</span>
+                    <div className="block mt-1">
+                      <Badge variant={infoFund?.riskLevel === 'Baixo' ? 'secondary' : infoFund?.riskLevel === 'Médio' ? 'outline' : 'destructive'} className="text-[10px]">
+                        {infoFund?.riskLevel}
+                      </Badge>
+                    </div>
+                  </div>
+                  <div className="space-y-1">
+                    <span className="text-[10px] uppercase text-muted-foreground font-bold">Retorno Histórico</span>
+                    <p className="text-sm font-bold text-primary">{infoFund?.annualReturnLastYear}% a.a.</p>
+                  </div>
                 </div>
               </div>
-              <div className="space-y-1">
-                <span className="text-[10px] uppercase text-muted-foreground font-bold">Retorno Histórico</span>
-                <p className="text-sm font-bold text-primary">{infoFund?.annualReturnLastYear}% a.a.</p>
-              </div>
-            </div>
-          </div>
+            </DialogDescription>
+          </DialogHeader>
         </DialogContent>
       </Dialog>
     </div>

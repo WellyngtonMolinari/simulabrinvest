@@ -5,12 +5,20 @@ export interface SimulationPoint {
   totalValue: number;
 }
 
+export interface SimulationSummary {
+  totalValue: number;
+  totalInvested: number;
+  totalInterest: number;
+  estimatedTax: number;
+  netValue: number;
+}
+
 export function calculateFutureValue(
   initialInvestment: number,
   periodicContribution: number,
   annualReturnRate: number,
   durationYears: number
-): SimulationPoint[] {
+): { points: SimulationPoint[]; summary: SimulationSummary } {
   const points: SimulationPoint[] = [];
   const monthlyReturnRate = Math.pow(1 + annualReturnRate / 100, 1 / 12) - 1;
   const totalMonths = durationYears * 12;
@@ -39,7 +47,23 @@ export function calculateFutureValue(
     }
   }
 
-  return points;
+  const totalValue = Math.round(currentTotal);
+  const totalInvested = Math.round(currentInvested);
+  const totalInterest = totalValue - totalInvested;
+  // Estimativa simplificada de 15% de IR sobre o rendimento (comum em prazos longos)
+  const estimatedTax = Math.round(totalInterest * 0.15);
+  const netValue = totalValue - estimatedTax;
+
+  return {
+    points,
+    summary: {
+      totalValue,
+      totalInvested,
+      totalInterest,
+      estimatedTax,
+      netValue,
+    },
+  };
 }
 
 export function formatCurrency(value: number): string {
