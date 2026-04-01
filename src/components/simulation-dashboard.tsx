@@ -217,49 +217,51 @@ export function SimulationDashboard({ marketData }: SimulationDashboardProps) {
                         <span className="text-sm font-semibold group-hover:text-primary leading-tight">{fund.fundName}</span>
                         {selectedFundName === fund.fundName && <CheckCircle2 className="h-3 w-3 text-primary" />}
                         
-                        <Dialog>
-                          <DialogTrigger asChild>
-                            <Button 
-                              variant="ghost" 
-                              size="icon" 
-                              className="h-5 w-5 text-muted-foreground hover:text-primary"
-                              onClick={(e) => e.stopPropagation()}
-                            >
-                              <Info className="h-3 w-3" />
-                            </Button>
-                          </DialogTrigger>
-                          <DialogContent>
-                            <DialogHeader>
-                              <DialogTitle className="flex items-center gap-2">
-                                <TrendingUp className="h-5 w-5 text-primary" />
-                                {fund.fundName}
-                              </DialogTitle>
-                              <DialogDescription className="pt-2 text-foreground">
-                                <div className="space-y-4">
-                                  <div className="p-3 bg-primary/5 rounded-md border border-primary/10">
-                                    <p className="text-sm leading-relaxed">{fund.description}</p>
+                        {mounted && (
+                          <Dialog>
+                            <DialogTrigger asChild>
+                              <Button 
+                                variant="ghost" 
+                                size="icon" 
+                                className="h-5 w-5 text-muted-foreground hover:text-primary"
+                                onClick={(e) => e.stopPropagation()}
+                              >
+                                <Info className="h-3 w-3" />
+                              </Button>
+                            </DialogTrigger>
+                            <DialogContent>
+                              <DialogHeader>
+                                <DialogTitle className="flex items-center gap-2">
+                                  <TrendingUp className="h-5 w-5 text-primary" />
+                                  {fund.fundName}
+                                </DialogTitle>
+                                <DialogDescription className="pt-2 text-foreground">
+                                  <div className="space-y-4">
+                                    <div className="p-3 bg-primary/5 rounded-md border border-primary/10">
+                                      <p className="text-sm leading-relaxed">{fund.description}</p>
+                                    </div>
+                                    <div className="grid grid-cols-2 gap-4">
+                                      <div className="space-y-1">
+                                        <span className="text-[10px] uppercase text-muted-foreground font-bold">Categoria</span>
+                                        <p className="text-sm font-semibold">{fund.category}</p>
+                                      </div>
+                                      <div className="space-y-1">
+                                        <span className="text-[10px] uppercase text-muted-foreground font-bold">Risco</span>
+                                        <Badge variant={fund.riskLevel === 'Baixo' ? 'secondary' : fund.riskLevel === 'Médio' ? 'outline' : 'destructive'} className="text-[10px]">
+                                          {fund.riskLevel}
+                                        </Badge>
+                                      </div>
+                                      <div className="space-y-1">
+                                        <span className="text-[10px] uppercase text-muted-foreground font-bold">Retorno Histórico</span>
+                                        <p className="text-sm font-bold text-primary">{fund.annualReturnLastYear}% a.a.</p>
+                                      </div>
+                                    </div>
                                   </div>
-                                  <div className="grid grid-cols-2 gap-4">
-                                    <div className="space-y-1">
-                                      <span className="text-[10px] uppercase text-muted-foreground font-bold">Categoria</span>
-                                      <p className="text-sm font-semibold">{fund.category}</p>
-                                    </div>
-                                    <div className="space-y-1">
-                                      <span className="text-[10px] uppercase text-muted-foreground font-bold">Risco</span>
-                                      <Badge variant={fund.riskLevel === 'Baixo' ? 'secondary' : fund.riskLevel === 'Médio' ? 'outline' : 'destructive'} className="text-[10px]">
-                                        {fund.riskLevel}
-                                      </Badge>
-                                    </div>
-                                    <div className="space-y-1">
-                                      <span className="text-[10px] uppercase text-muted-foreground font-bold">Retorno Histórico</span>
-                                      <p className="text-sm font-bold text-primary">{fund.annualReturnLastYear}% a.a.</p>
-                                    </div>
-                                  </div>
-                                </div>
-                              </DialogDescription>
-                            </DialogHeader>
-                          </DialogContent>
-                        </Dialog>
+                                </DialogDescription>
+                              </DialogHeader>
+                            </DialogContent>
+                          </Dialog>
+                        )}
                       </div>
                       <span className="text-[10px] text-muted-foreground">Risco {fund.riskLevel}</span>
                     </div>
@@ -296,56 +298,60 @@ export function SimulationDashboard({ marketData }: SimulationDashboardProps) {
           </CardHeader>
           <CardContent className="p-6">
             <div className="h-[350px] w-full mt-4">
-              <ChartContainer 
-                config={chartConfig}
-                className={mounted ? "" : "opacity-0"}
-                id="main-simulation-chart"
-              >
-                <AreaChart data={simulationData}>
-                  <defs>
-                    <linearGradient id="colorTotal" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="hsl(var(--primary))" stopOpacity={0.1}/>
-                      <stop offset="95%" stopColor="hsl(var(--primary))" stopOpacity={0}/>
-                    </linearGradient>
-                    <linearGradient id="colorInvested" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="hsl(var(--accent))" stopOpacity={0.1}/>
-                      <stop offset="95%" stopColor="hsl(var(--accent))" stopOpacity={0}/>
-                    </linearGradient>
-                  </defs>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="hsl(var(--border))" />
-                  <XAxis 
-                    dataKey="year" 
-                    axisLine={false}
-                    tickLine={false}
-                    tickFormatter={(val) => `Ano ${val}`}
-                    minTickGap={30}
-                  />
-                  <YAxis 
-                    axisLine={false}
-                    tickLine={false}
-                    tickFormatter={(val) => `R$ ${val / 1000}k`}
-                  />
-                  <ChartTooltip content={<ChartTooltipContent />} />
-                  <Area 
-                    type="monotone" 
-                    dataKey="totalValue" 
-                    name="Patrimônio Total" 
-                    stroke="hsl(var(--primary))" 
-                    strokeWidth={3}
-                    fillOpacity={1} 
-                    fill="url(#colorTotal)" 
-                  />
-                  <Area 
-                    type="monotone" 
-                    dataKey="invested" 
-                    name="Total Investido" 
-                    stroke="hsl(var(--accent))" 
-                    strokeWidth={2}
-                    fillOpacity={1} 
-                    fill="url(#colorInvested)" 
-                  />
-                </AreaChart>
-              </ChartContainer>
+              {mounted ? (
+                <ChartContainer 
+                  config={chartConfig}
+                  className="opacity-100 transition-opacity duration-300"
+                  id="main-simulation-chart"
+                >
+                  <AreaChart data={simulationData}>
+                    <defs>
+                      <linearGradient id="colorTotal" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="5%" stopColor="hsl(var(--primary))" stopOpacity={0.1}/>
+                        <stop offset="95%" stopColor="hsl(var(--primary))" stopOpacity={0}/>
+                      </linearGradient>
+                      <linearGradient id="colorInvested" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="5%" stopColor="hsl(var(--accent))" stopOpacity={0.1}/>
+                        <stop offset="95%" stopColor="hsl(var(--accent))" stopOpacity={0}/>
+                      </linearGradient>
+                    </defs>
+                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="hsl(var(--border))" />
+                    <XAxis 
+                      dataKey="year" 
+                      axisLine={false}
+                      tickLine={false}
+                      tickFormatter={(val) => `Ano ${val}`}
+                      minTickGap={30}
+                    />
+                    <YAxis 
+                      axisLine={false}
+                      tickLine={false}
+                      tickFormatter={(val) => `R$ ${val / 1000}k`}
+                    />
+                    <ChartTooltip content={<ChartTooltipContent />} />
+                    <Area 
+                      type="monotone" 
+                      dataKey="totalValue" 
+                      name="Patrimônio Total" 
+                      stroke="hsl(var(--primary))" 
+                      strokeWidth={3}
+                      fillOpacity={1} 
+                      fill="url(#colorTotal)" 
+                    />
+                    <Area 
+                      type="monotone" 
+                      dataKey="invested" 
+                      name="Total Investido" 
+                      stroke="hsl(var(--accent))" 
+                      strokeWidth={2}
+                      fillOpacity={1} 
+                      fill="url(#colorInvested)" 
+                    />
+                  </AreaChart>
+                </ChartContainer>
+              ) : (
+                <Skeleton className="w-full h-full rounded-lg" />
+              )}
             </div>
 
             <div className="flex flex-wrap items-center justify-between mt-6 gap-4 border-t pt-6">
