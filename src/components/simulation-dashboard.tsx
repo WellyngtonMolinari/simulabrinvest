@@ -29,10 +29,17 @@ import {
   TrendingUp,
   ShieldCheck,
   AlertCircle,
-  MousePointerClick,
   CheckCircle2,
   Layers
 } from "lucide-react"
+import { 
+  Dialog, 
+  DialogContent, 
+  DialogDescription, 
+  DialogHeader, 
+  DialogTitle, 
+  DialogTrigger 
+} from "@/components/ui/dialog"
 import { getInvestmentGuidance, InvestmentGuidanceOutput } from "@/ai/flows/investment-guidance-ai"
 import { Skeleton } from "@/components/ui/skeleton"
 
@@ -51,6 +58,7 @@ interface SavedScenario {
 }
 
 export function SimulationDashboard({ marketData }: SimulationDashboardProps) {
+  const [mounted, setMounted] = useState(false)
   const defaultFund = marketData.majorFundPerformances[0]
   
   const [params, setParams] = useState({
@@ -64,6 +72,10 @@ export function SimulationDashboard({ marketData }: SimulationDashboardProps) {
   const [savedScenarios, setSavedScenarios] = useState<SavedScenario[]>([])
   const [aiInsights, setAiInsights] = useState<InvestmentGuidanceOutput | null>(null)
   const [loadingAi, setLoadingAi] = useState(false)
+
+  useEffect(() => {
+    setMounted(true)
+  }, [])
 
   const simulationData = useMemo(() => {
     return calculateFutureValue(
@@ -172,10 +184,10 @@ export function SimulationDashboard({ marketData }: SimulationDashboardProps) {
           <CardHeader className="pb-3">
             <CardTitle className="text-lg font-headline flex items-center gap-2">
               <Layers className="h-5 w-5 text-accent" />
-              Categorias de Ativos
+              Mercado Brasileiro
             </CardTitle>
             <CardDescription className="text-xs">
-              Selecione um ativo para usar como base de rentabilidade
+              Selecione um ativo para usar como base ou clique no ícone para saber mais
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">
@@ -200,10 +212,54 @@ export function SimulationDashboard({ marketData }: SimulationDashboardProps) {
                     className={`group p-3 rounded-lg border transition-all cursor-pointer flex justify-between items-center ${selectedFundName === fund.fundName ? 'border-primary ring-1 ring-primary/20 bg-primary/5 shadow-sm' : 'border-border hover:border-primary/40 hover:bg-primary/5'}`}
                     onClick={() => handleApplyFund(fund)}
                   >
-                    <div className="flex flex-col">
+                    <div className="flex flex-col flex-1">
                       <div className="flex items-center gap-2">
                         <span className="text-sm font-semibold group-hover:text-primary leading-tight">{fund.fundName}</span>
                         {selectedFundName === fund.fundName && <CheckCircle2 className="h-3 w-3 text-primary" />}
+                        
+                        <Dialog>
+                          <DialogTrigger asChild>
+                            <Button 
+                              variant="ghost" 
+                              size="icon" 
+                              className="h-5 w-5 text-muted-foreground hover:text-primary"
+                              onClick={(e) => e.stopPropagation()}
+                            >
+                              <Info className="h-3 w-3" />
+                            </Button>
+                          </DialogTrigger>
+                          <DialogContent>
+                            <DialogHeader>
+                              <DialogTitle className="flex items-center gap-2">
+                                <TrendingUp className="h-5 w-5 text-primary" />
+                                {fund.fundName}
+                              </DialogTitle>
+                              <DialogDescription className="pt-2 text-foreground">
+                                <div className="space-y-4">
+                                  <div className="p-3 bg-primary/5 rounded-md border border-primary/10">
+                                    <p className="text-sm leading-relaxed">{fund.description}</p>
+                                  </div>
+                                  <div className="grid grid-cols-2 gap-4">
+                                    <div className="space-y-1">
+                                      <span className="text-[10px] uppercase text-muted-foreground font-bold">Categoria</span>
+                                      <p className="text-sm font-semibold">{fund.category}</p>
+                                    </div>
+                                    <div className="space-y-1">
+                                      <span className="text-[10px] uppercase text-muted-foreground font-bold">Risco</span>
+                                      <Badge variant={fund.riskLevel === 'Baixo' ? 'secondary' : fund.riskLevel === 'Médio' ? 'outline' : 'destructive'} className="text-[10px]">
+                                        {fund.riskLevel}
+                                      </Badge>
+                                    </div>
+                                    <div className="space-y-1">
+                                      <span className="text-[10px] uppercase text-muted-foreground font-bold">Retorno Histórico</span>
+                                      <p className="text-sm font-bold text-primary">{fund.annualReturnLastYear}% a.a.</p>
+                                    </div>
+                                  </div>
+                                </div>
+                              </DialogDescription>
+                            </DialogHeader>
+                          </DialogContent>
+                        </Dialog>
                       </div>
                       <span className="text-[10px] text-muted-foreground">Risco {fund.riskLevel}</span>
                     </div>
@@ -240,7 +296,11 @@ export function SimulationDashboard({ marketData }: SimulationDashboardProps) {
           </CardHeader>
           <CardContent className="p-6">
             <div className="h-[350px] w-full mt-4">
-              <ChartContainer config={chartConfig}>
+              <ChartContainer 
+                config={chartConfig}
+                className={mounted ? "" : "opacity-0"}
+                id="main-simulation-chart"
+              >
                 <AreaChart data={simulationData}>
                   <defs>
                     <linearGradient id="colorTotal" x1="0" y1="0" x2="0" y2="1">
