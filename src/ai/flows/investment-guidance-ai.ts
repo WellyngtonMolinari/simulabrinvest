@@ -1,83 +1,83 @@
 'use server';
 /**
- * @fileOverview This file implements an AI tool for providing investment guidance based on simulated scenarios and Brazilian market data.
+ * @fileOverview Este arquivo implementa uma ferramenta de IA para fornecer orientação de investimento baseada em cenários simulados e dados do mercado brasileiro.
  *
- * - getInvestmentGuidance - A function that analyzes investment scenarios and market data to provide insights and suggestions.
- * - InvestmentGuidanceInput - The input type for the getInvestmentGuidance function.
- * - InvestmentGuidanceOutput - The return type for the getInvestmentGuidance function.
+ * - getInvestmentGuidance - Função que analisa cenários de investimento e dados de mercado para fornecer insights e sugestões.
+ * - InvestmentGuidanceInput - O tipo de entrada para a função getInvestmentGuidance.
+ * - InvestmentGuidanceOutput - O tipo de retorno para a função getInvestmentGuidance.
  */
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 
-// Define the input schema for the investment guidance
+// Define o esquema de entrada para a orientação de investimento
 const InvestmentGuidanceInputSchema = z.object({
   scenarios: z.array(
     z.object({
-      scenarioName: z.string().describe('Name of the investment scenario.'),
-      initialInvestment: z.number().describe('Initial investment amount in BRL.'),
-      periodicContribution: z.number().describe('Periodic contribution amount in BRL.'),
-      durationYears: z.number().describe('Investment duration in years.'),
-      annualReturnRate: z.number().describe('Expected annual return rate for this scenario.'),
-      projectedFutureValue: z.number().describe('Calculated projected future value in BRL for this scenario.'),
+      scenarioName: z.string().describe('Nome do cenário de investimento.'),
+      initialInvestment: z.number().describe('Valor do investimento inicial em BRL.'),
+      periodicContribution: z.number().describe('Valor da contribuição periódica em BRL.'),
+      durationYears: z.number().describe('Duração do investimento em anos.'),
+      annualReturnRate: z.number().describe('Taxa de retorno anual esperada para este cenário.'),
+      projectedFutureValue: z.number().describe('Valor futuro projetado calculado em BRL para este cenário.'),
     })
-  ).describe('A list of simulated investment scenarios for comparison.'),
+  ).describe('Uma lista de cenários de investimento simulados para comparação.'),
   brazilianMarketData: z.object({
-    currentIPCA: z.number().describe('Current official inflation rate (IPCA) in Brazil, as a percentage.'),
+    currentIPCA: z.number().describe('Taxa de inflação oficial atual (IPCA) no Brasil, em porcentagem.'),
     majorFundPerformances: z.array(
       z.object({
-        fundName: z.string().describe('Name of the major Brazilian investment fund.'),
-        annualReturnLastYear: z.number().describe('Annual return of the fund over the last year, as a percentage.'),
-        riskLevel: z.string().describe('Risk level of the fund (e.g., Low, Medium, High).'),
+        fundName: z.string().describe('Nome do principal fundo de investimento brasileiro.'),
+        annualReturnLastYear: z.number().describe('Retorno anual do fundo no último ano, em porcentagem.'),
+        riskLevel: z.string().describe('Nível de risco do fundo (ex: Baixo, Médio, Alto).'),
       })
-    ).describe('Performance data for major Brazilian investment funds.'),
-  }).describe('Current Brazilian market data including inflation and fund performances.'),
+    ).describe('Dados de desempenho dos principais fundos de investimento brasileiros.'),
+  }).describe('Dados atuais do mercado brasileiro, incluindo inflação e desempenho de fundos.'),
 });
 
 export type InvestmentGuidanceInput = z.infer<typeof InvestmentGuidanceInputSchema>;
 
-// Define the output schema for the investment guidance
+// Define o esquema de saída para a orientação de investimento
 const InvestmentGuidanceOutputSchema = z.object({
-  personalizedInsights: z.string().describe('Detailed personalized insights based on the analysis of scenarios and market data, highlighting strengths, weaknesses, and potential opportunities.'),
-  actionableSuggestions: z.array(z.string()).describe('A list of concrete, actionable suggestions to optimize the user\'s investment strategy, considering the market conditions and scenario details.'),
-  overallOptimizationScore: z.number().min(0).max(100).describe('An overall score (0-100) indicating the potential for optimization based on the current scenarios and market conditions. A higher score means more optimal strategies or greater room for improvement.'),
+  personalizedInsights: z.string().describe('Insights personalizados detalhados baseados na análise dos cenários e dados de mercado, destacando pontos fortes, fracos e oportunidades potenciais.'),
+  actionableSuggestions: z.array(z.string()).describe('Uma lista de sugestões concretas e acionáveis para otimizar a estratégia de investimento do usuário, considerando as condições de mercado e detalhes do cenário.'),
+  overallOptimizationScore: z.number().min(0).max(100).describe('Uma pontuação geral (0-100) indicando o potencial de otimização baseado nos cenários atuais e condições de mercado. Uma pontuação mais alta significa estratégias mais próximas do ideal ou maior margem para melhoria.'),
 });
 
 export type InvestmentGuidanceOutput = z.infer<typeof InvestmentGuidanceOutputSchema>;
 
-// Define the prompt for the investment guidance AI
+// Define o prompt para a IA de orientação de investimento
 const investmentGuidancePrompt = ai.definePrompt({
   name: 'investmentGuidancePrompt',
   input: { schema: InvestmentGuidanceInputSchema },
   output: { schema: InvestmentGuidanceOutputSchema },
-  prompt: `You are an expert financial advisor specializing in Brazilian investment strategies. Your goal is to analyze provided investment scenarios and current Brazilian market data to offer personalized insights and actionable suggestions for optimizing the user's investment strategy.
+  prompt: `Você é um consultor financeiro especialista em estratégias de investimento brasileiras. Seu objetivo é analisar os cenários de investimento fornecidos e os dados atuais do mercado brasileiro para oferecer insights personalizados e sugestões acionáveis para otimizar a estratégia de investimento do usuário.
 
-Here are the simulated investment scenarios:
+Aqui estão os cenários de investimento simulados:
 {{#each scenarios}}
-Scenario Name: {{{scenarioName}}}
-Initial Investment: R$ {{{initialInvestment}}}
-Periodic Contribution: R$ {{{periodicContribution}}}
-Duration: {{{durationYears}}} years
-Expected Annual Return: {{{annualReturnRate}}}%
-Projected Future Value: R$ {{{projectedFutureValue}}}
+Nome do Cenário: {{{scenarioName}}}
+Investimento Inicial: R$ {{{initialInvestment}}}
+Contribuição Periódica: R$ {{{periodicContribution}}}
+Duração: {{{durationYears}}} anos
+Retorno Anual Esperado: {{{annualReturnRate}}}%
+Valor Futuro Projetado: R$ {{{projectedFutureValue}}}
 
 ---
 {{/each}}
 
-Here is the current Brazilian market data:
-Current IPCA (Inflation): {{{brazilianMarketData.currentIPCA}}}%
-Major Brazilian Investment Fund Performances:
+Aqui estão os dados atuais do mercado brasileiro:
+IPCA Atual (Inflação): {{{brazilianMarketData.currentIPCA}}}%
+Desempenho dos Principais Fundos Brasileiros:
 {{#each brazilianMarketData.majorFundPerformances}}
-- Fund: {{{fundName}}}
-  Annual Return (Last Year): {{{annualReturnLastYear}}}%
-  Risk Level: {{{riskLevel}}}
+- Fundo: {{{fundName}}}
+  Retorno Anual (Último Ano): {{{annualReturnLastYear}}}%
+  Nível de Risco: {{{riskLevel}}}
 {{/each}}
 
-Analyze the provided data. Consider the inflation rate (IPCA), the performance of major funds, and the user's simulated scenarios.
-Provide personalized insights, highlight strengths and weaknesses of the scenarios, and offer concrete, actionable suggestions for optimization. Also, provide an overall optimization score.`,
+Analise os dados fornecidos. Considere a taxa de inflação (IPCA), o desempenho dos principais fundos e os cenários simulados pelo usuário.
+Forneça insights personalizados, destaque pontos fortes e fracos dos cenários e ofereça sugestões concretas e acionáveis para otimização. Além disso, forneça uma pontuação geral de otimização.`,
 });
 
-// Define the Genkit flow for investment guidance
+// Define o fluxo Genkit para orientação de investimento
 const investmentGuidanceAiFlow = ai.defineFlow(
   {
     name: 'investmentGuidanceAiFlow',
@@ -91,9 +91,9 @@ const investmentGuidanceAiFlow = ai.defineFlow(
 );
 
 /**
- * Provides investment guidance based on simulated investment scenarios and current Brazilian market data.
- * @param input - An object containing a list of simulated investment scenarios and current Brazilian market data.
- * @returns An object with personalized insights, actionable suggestions, and an overall optimization score.
+ * Fornece orientação de investimento baseada em cenários simulados e dados do mercado brasileiro.
+ * @param input - Um objeto contendo uma lista de cenários e dados de mercado.
+ * @returns Um objeto com insights, sugestões e score de otimização.
  */
 export async function getInvestmentGuidance(input: InvestmentGuidanceInput): Promise<InvestmentGuidanceOutput> {
   return investmentGuidanceAiFlow(input);

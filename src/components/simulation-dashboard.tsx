@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect, useMemo } from "react"
+import { useState, useMemo } from "react"
 import { InvestmentForm } from "@/components/investment-form"
 import { calculateFutureValue, formatCurrency } from "@/lib/calculations"
 import { MarketData, FundPerformance } from "@/lib/market-data"
@@ -113,7 +113,7 @@ export function SimulationDashboard({ marketData }: SimulationDashboardProps) {
           majorFundPerformances: marketData.majorFundPerformances.map(f => ({
             fundName: f.fundName,
             annualReturnLastYear: f.annualReturnLastYear,
-            riskLevel: f.riskLevel === 'Baixo' ? 'Low' : f.riskLevel === 'Médio' ? 'Medium' : 'High'
+            riskLevel: f.riskLevel === 'Baixo' ? 'Baixo' : f.riskLevel === 'Médio' ? 'Médio' : 'Alto'
           }))
         }
       }
@@ -121,7 +121,7 @@ export function SimulationDashboard({ marketData }: SimulationDashboardProps) {
       const result = await getInvestmentGuidance(input)
       setAiInsights(result)
     } catch (error) {
-      console.error("AI Guidance Error:", error)
+      console.error("Erro na Orientação de IA:", error)
     } finally {
       setLoadingAi(false)
     }
@@ -129,7 +129,7 @@ export function SimulationDashboard({ marketData }: SimulationDashboardProps) {
 
   const chartConfig = {
     totalValue: {
-      label: "Valor Total",
+      label: "Patrimônio Total",
       color: "hsl(var(--primary))",
     },
     invested: {
@@ -140,7 +140,7 @@ export function SimulationDashboard({ marketData }: SimulationDashboardProps) {
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-      {/* Left Column: Form & Market Data */}
+      {/* Coluna Esquerda: Formulário e Dados de Mercado */}
       <div className="lg:col-span-4 space-y-6">
         <InvestmentForm 
           initialValues={params} 
@@ -154,7 +154,7 @@ export function SimulationDashboard({ marketData }: SimulationDashboardProps) {
               Mercado Brasileiro
             </CardTitle>
             <CardDescription>
-              Dados atuais do mercado para referência
+              Dados atuais para referência
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
@@ -179,7 +179,7 @@ export function SimulationDashboard({ marketData }: SimulationDashboardProps) {
                   <div className="flex flex-col">
                     <span className="text-sm font-semibold group-hover:text-primary">{fund.fundName}</span>
                     <div className="flex items-center gap-2">
-                      <span className="text-[10px] text-muted-foreground">{fund.riskLevel} Risco</span>
+                      <span className="text-[10px] text-muted-foreground">Risco {fund.riskLevel}</span>
                     </div>
                   </div>
                   <div className="text-right">
@@ -193,7 +193,7 @@ export function SimulationDashboard({ marketData }: SimulationDashboardProps) {
         </Card>
       </div>
 
-      {/* Right Column: Results & Analysis */}
+      {/* Coluna Direita: Resultados e Análises */}
       <div className="lg:col-span-8 space-y-6">
         <Card className="shadow-lg border-primary/10 overflow-hidden">
           <CardHeader className="bg-primary text-primary-foreground">
@@ -243,7 +243,7 @@ export function SimulationDashboard({ marketData }: SimulationDashboardProps) {
                   <Area 
                     type="monotone" 
                     dataKey="totalValue" 
-                    name="Valor Total" 
+                    name="Patrimônio Total" 
                     stroke="hsl(var(--primary))" 
                     strokeWidth={3}
                     fillOpacity={1} 
@@ -281,7 +281,7 @@ export function SimulationDashboard({ marketData }: SimulationDashboardProps) {
           </CardContent>
         </Card>
 
-        {/* Saved Scenarios Comparison */}
+        {/* Comparação de Cenários Salvos */}
         {savedScenarios.length > 0 && (
           <Card>
             <CardHeader className="flex flex-row items-center justify-between">
@@ -327,7 +327,7 @@ export function SimulationDashboard({ marketData }: SimulationDashboardProps) {
           </Card>
         )}
 
-        {/* AI Analysis Section */}
+        {/* Seção de Análise de IA */}
         <Card className="border-primary/20 bg-gradient-to-br from-white to-primary/5 shadow-inner">
           <CardHeader className="flex flex-row items-center justify-between">
             <div className="flex items-center gap-3">
