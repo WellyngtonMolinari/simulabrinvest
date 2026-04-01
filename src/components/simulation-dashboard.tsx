@@ -8,8 +8,6 @@ import {
   Area, 
   AreaChart, 
   CartesianGrid, 
-  ResponsiveContainer, 
-  Tooltip, 
   XAxis, 
   YAxis 
 } from "recharts"
@@ -30,7 +28,8 @@ import {
   ChevronRight,
   TrendingUp,
   ShieldCheck,
-  AlertCircle
+  AlertCircle,
+  MousePointerClick
 } from "lucide-react"
 import { getInvestmentGuidance, InvestmentGuidanceOutput } from "@/ai/flows/investment-guidance-ai"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -153,27 +152,32 @@ export function SimulationDashboard({ marketData }: SimulationDashboardProps) {
               <TrendingUp className="h-5 w-5 text-accent" />
               Mercado Brasileiro
             </CardTitle>
-            <CardDescription>
-              Dados atuais para referência
+            <CardDescription className="text-xs">
+              Clique em um fundo para usar sua taxa na simulação
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="p-4 bg-muted/30 rounded-lg flex justify-between items-center border border-border">
               <div className="flex items-center gap-2">
                 <Badge variant="outline" className="text-accent border-accent/40">IPCA</Badge>
-                <span className="text-sm font-medium">Inflação Acumulada</span>
+                <span className="text-sm font-medium">Inflação Atual</span>
               </div>
               <span className="text-xl font-bold text-primary">{marketData.currentIPCA}%</span>
             </div>
 
             <div className="space-y-2">
-              <Label className="text-xs uppercase tracking-wider text-muted-foreground font-semibold">
-                Principais Fundos
-              </Label>
+              <div className="flex justify-between items-center mb-1">
+                <Label className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold">
+                  Fundos de Referência
+                </Label>
+                <span className="text-[10px] flex items-center gap-1 text-primary animate-pulse">
+                  <MousePointerClick className="h-2 w-2" /> Aplicar taxa
+                </span>
+              </div>
               {marketData.majorFundPerformances.map((fund, idx) => (
                 <div 
                   key={idx} 
-                  className="group p-3 rounded-lg border border-border hover:border-primary/40 hover:bg-primary/5 transition-all cursor-pointer flex justify-between items-center"
+                  className={`group p-3 rounded-lg border transition-all cursor-pointer flex justify-between items-center ${params.annualReturnRate === fund.annualReturnLastYear ? 'border-primary bg-primary/5' : 'border-border hover:border-primary/40 hover:bg-primary/5'}`}
                   onClick={() => handleApplyFund(fund)}
                 >
                   <div className="flex flex-col">
@@ -201,7 +205,7 @@ export function SimulationDashboard({ marketData }: SimulationDashboardProps) {
               <div>
                 <CardTitle className="text-2xl font-headline">Projeção do Patrimônio</CardTitle>
                 <CardDescription className="text-primary-foreground/70">
-                  Estimativa de crescimento ao longo de {params.durationYears} anos
+                  Estimativa de crescimento ao longo de {params.durationYears} anos ({params.annualReturnRate}% a.a.)
                 </CardDescription>
               </div>
               <div className="text-right">
@@ -239,7 +243,7 @@ export function SimulationDashboard({ marketData }: SimulationDashboardProps) {
                     tickLine={false}
                     tickFormatter={(val) => `R$ ${val / 1000}k`}
                   />
-                  <Tooltip content={<ChartTooltipContent />} />
+                  <ChartTooltip content={<ChartTooltipContent />} />
                   <Area 
                     type="monotone" 
                     dataKey="totalValue" 
@@ -270,7 +274,7 @@ export function SimulationDashboard({ marketData }: SimulationDashboardProps) {
                 </div>
                 <div className="flex items-center gap-2">
                   <div className="h-3 w-3 rounded-full bg-accent" />
-                  <span className="text-xs font-medium">Investimento Acumulado</span>
+                  <span className="text-xs font-medium">Total Investido</span>
                 </div>
               </div>
               <Button onClick={handleSaveScenario} variant="outline" className="flex items-center gap-2 border-primary/30 hover:bg-primary/5">
