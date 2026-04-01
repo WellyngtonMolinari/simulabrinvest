@@ -37,8 +37,7 @@ import {
   DialogContent, 
   DialogDescription, 
   DialogHeader, 
-  DialogTitle, 
-  DialogTrigger 
+  DialogTitle
 } from "@/components/ui/dialog"
 import { getInvestmentGuidance, InvestmentGuidanceOutput } from "@/ai/flows/investment-guidance-ai"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -72,6 +71,7 @@ export function SimulationDashboard({ marketData }: SimulationDashboardProps) {
   const [savedScenarios, setSavedScenarios] = useState<SavedScenario[]>([])
   const [aiInsights, setAiInsights] = useState<InvestmentGuidanceOutput | null>(null)
   const [loadingAi, setLoadingAi] = useState(false)
+  const [infoFund, setInfoFund] = useState<FundPerformance | null>(null)
 
   useEffect(() => {
     setMounted(true)
@@ -217,51 +217,17 @@ export function SimulationDashboard({ marketData }: SimulationDashboardProps) {
                         <span className="text-sm font-semibold group-hover:text-primary leading-tight">{fund.fundName}</span>
                         {selectedFundName === fund.fundName && <CheckCircle2 className="h-3 w-3 text-primary" />}
                         
-                        {mounted && (
-                          <Dialog>
-                            <DialogTrigger asChild>
-                              <Button 
-                                variant="ghost" 
-                                size="icon" 
-                                className="h-5 w-5 text-muted-foreground hover:text-primary"
-                                onClick={(e) => e.stopPropagation()}
-                              >
-                                <Info className="h-3 w-3" />
-                              </Button>
-                            </DialogTrigger>
-                            <DialogContent>
-                              <DialogHeader>
-                                <DialogTitle className="flex items-center gap-2">
-                                  <TrendingUp className="h-5 w-5 text-primary" />
-                                  {fund.fundName}
-                                </DialogTitle>
-                                <DialogDescription className="pt-2 text-foreground">
-                                  <div className="space-y-4">
-                                    <div className="p-3 bg-primary/5 rounded-md border border-primary/10">
-                                      <p className="text-sm leading-relaxed">{fund.description}</p>
-                                    </div>
-                                    <div className="grid grid-cols-2 gap-4">
-                                      <div className="space-y-1">
-                                        <span className="text-[10px] uppercase text-muted-foreground font-bold">Categoria</span>
-                                        <p className="text-sm font-semibold">{fund.category}</p>
-                                      </div>
-                                      <div className="space-y-1">
-                                        <span className="text-[10px] uppercase text-muted-foreground font-bold">Risco</span>
-                                        <Badge variant={fund.riskLevel === 'Baixo' ? 'secondary' : fund.riskLevel === 'Médio' ? 'outline' : 'destructive'} className="text-[10px]">
-                                          {fund.riskLevel}
-                                        </Badge>
-                                      </div>
-                                      <div className="space-y-1">
-                                        <span className="text-[10px] uppercase text-muted-foreground font-bold">Retorno Histórico</span>
-                                        <p className="text-sm font-bold text-primary">{fund.annualReturnLastYear}% a.a.</p>
-                                      </div>
-                                    </div>
-                                  </div>
-                                </DialogDescription>
-                              </DialogHeader>
-                            </DialogContent>
-                          </Dialog>
-                        )}
+                        <Button 
+                          variant="ghost" 
+                          size="icon" 
+                          className="h-5 w-5 text-muted-foreground hover:text-primary"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setInfoFund(fund);
+                          }}
+                        >
+                          <Info className="h-3 w-3" />
+                        </Button>
                       </div>
                       <span className="text-[10px] text-muted-foreground">Risco {fund.riskLevel}</span>
                     </div>
@@ -523,6 +489,43 @@ export function SimulationDashboard({ marketData }: SimulationDashboardProps) {
           </CardContent>
         </Card>
       </div>
+
+      {/* Single Dialog for Fund Info to avoid hydration and nesting issues */}
+      <Dialog open={!!infoFund} onOpenChange={(open) => !open && setInfoFund(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <TrendingUp className="h-5 w-5 text-primary" />
+              {infoFund?.fundName}
+            </DialogTitle>
+            <DialogDescription className="pt-2 text-foreground" asChild>
+              <div className="space-y-4">
+                <div className="p-3 bg-primary/5 rounded-md border border-primary/10">
+                  <p className="text-sm leading-relaxed">{infoFund?.description}</p>
+                </div>
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-1">
+                    <span className="text-[10px] uppercase text-muted-foreground font-bold">Categoria</span>
+                    <p className="text-sm font-semibold">{infoFund?.category}</p>
+                  </div>
+                  <div className="space-y-1">
+                    <span className="text-[10px] uppercase text-muted-foreground font-bold">Risco</span>
+                    <div className="block mt-1">
+                      <Badge variant={infoFund?.riskLevel === 'Baixo' ? 'secondary' : infoFund?.riskLevel === 'Médio' ? 'outline' : 'destructive'} className="text-[10px]">
+                        {infoFund?.riskLevel}
+                      </Badge>
+                    </div>
+                  </div>
+                  <div className="space-y-1">
+                    <span className="text-[10px] uppercase text-muted-foreground font-bold">Retorno Histórico</span>
+                    <p className="text-sm font-bold text-primary">{infoFund?.annualReturnLastYear}% a.a.</p>
+                  </div>
+                </div>
+              </div>
+            </DialogDescription>
+          </DialogHeader>
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }
