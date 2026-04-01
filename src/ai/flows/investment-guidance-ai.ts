@@ -38,9 +38,9 @@ export type InvestmentGuidanceInput = z.infer<typeof InvestmentGuidanceInputSche
 
 // Define o esquema de saída para a orientação de investimento
 const InvestmentGuidanceOutputSchema = z.object({
-  personalizedInsights: z.string().describe('Insights personalizados detalhados baseados na análise dos cenários e dados de mercado, destacando pontos fortes, fracos e oportunidades potenciais.'),
-  actionableSuggestions: z.array(z.string()).describe('Uma lista de sugestões concretas e acionáveis para otimizar a estratégia de investimento do usuário, considerando as condições de mercado e detalhes do cenário.'),
-  overallOptimizationScore: z.number().min(0).max(100).describe('Uma pontuação geral (0-100) indicando o potencial de otimização baseado nos cenários atuais e condições de mercado. Uma pontuação mais alta significa estratégias mais próximas do ideal ou maior margem para melhoria.'),
+  personalizedInsights: z.string().describe('Insights personalizados detalhados baseados na análise dos cenários e dados de mercado.'),
+  actionableSuggestions: z.array(z.string()).describe('Uma lista de sugestões concretas e acionáveis para otimizar a estratégia.'),
+  overallOptimizationScore: z.number().min(0).max(100).describe('Pontuação geral de otimização (0-100).'),
 });
 
 export type InvestmentGuidanceOutput = z.infer<typeof InvestmentGuidanceOutputSchema>;
@@ -50,7 +50,7 @@ const investmentGuidancePrompt = ai.definePrompt({
   name: 'investmentGuidancePrompt',
   input: { schema: InvestmentGuidanceInputSchema },
   output: { schema: InvestmentGuidanceOutputSchema },
-  prompt: `Você é um consultor financeiro especialista em estratégias de investimento brasileiras. Seu objetivo é analisar os cenários de investimento fornecidos e os dados atuais do mercado brasileiro para oferecer insights personalizados e sugestões acionáveis para otimizar a estratégia de investimento do usuário.
+  prompt: `Você é um consultor financeiro especialista em estratégias de investimento brasileiras.
 
 Aqui estão os cenários de investimento simulados:
 {{#each scenarios}}
@@ -73,8 +73,8 @@ Desempenho dos Principais Fundos Brasileiros:
   Nível de Risco: {{{riskLevel}}}
 {{/each}}
 
-Analise os dados fornecidos. Considere a taxa de inflação (IPCA), o desempenho dos principais fundos e os cenários simulados pelo usuário.
-Forneça insights personalizados, destaque pontos fortes e fracos dos cenários e ofereça sugestões concretas e acionáveis para otimização. Além disso, forneça uma pontuação geral de otimização.`,
+Analise os dados. Considere a taxa de inflação (IPCA), o desempenho dos fundos e os cenários do usuário.
+Forneça insights personalizados, destaque pontos fortes e fracos e ofereça sugestões concretas.`,
 });
 
 // Define o fluxo Genkit para orientação de investimento
@@ -90,11 +90,6 @@ const investmentGuidanceAiFlow = ai.defineFlow(
   }
 );
 
-/**
- * Fornece orientação de investimento baseada em cenários simulados e dados do mercado brasileiro.
- * @param input - Um objeto contendo uma lista de cenários e dados de mercado.
- * @returns Um objeto com insights, sugestões e score de otimização.
- */
 export async function getInvestmentGuidance(input: InvestmentGuidanceInput): Promise<InvestmentGuidanceOutput> {
   return investmentGuidanceAiFlow(input);
 }

@@ -14,7 +14,7 @@ export interface MarketData {
 export async function getBrazilianMarketData(): Promise<MarketData> {
   // Simulating an API call to fetch current market data
   return {
-    currentIPCA: 4.62, // Current IPCA inflation in Brazil as of recent data
+    currentIPCA: 4.62, // Current IPCA inflation in Brazil
     majorFundPerformances: [
       {
         fundName: 'Tesouro Selic 2029',
